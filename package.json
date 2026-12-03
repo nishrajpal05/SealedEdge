@@ -1,0 +1,34 @@
+{
+  "name": "sealededge",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup:accounts": "tsx scripts/setup-accounts.ts",
+    "setup:ens": "tsx scripts/setup-ens.ts",
+    "soak": "tsx scripts/soak.ts",
+    "deploy:check": "tsx scripts/deploy-check.ts",
+    "health": "tsx scripts/health.ts",
+    "seller": "tsx scripts/run-seller.ts",
+    "driver": "tsx scripts/run-driver.ts",
+    "dev:api": "pnpm --filter @sealededge/api dev",
+    "dev:web": "pnpm --filter @sealededge/web dev",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && pnpm --filter @sealededge/web typecheck",
+    "test": "vitest run",
+    "build:web": "pnpm --filter @sealededge/web build",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build:web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.0",
+    "eslint": "^9.17.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.0",
+    "vitest": "^2.1.9"
+  }
+}
