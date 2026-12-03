@@ -1,0 +1,115 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { AccountCreateTransaction, Hbar, PrivateKey, TopicCreateTransaction } from '@hashgraph/sdk';
+import { Wallet } from 'ethers';
+import { z } from 'zod';
+import { parseEnv } from '@sealededge/core';
+import { MirrorClient, createClient } from '@sealededge/hedera';
+import { approveRouter, associateToken, choosePool, fetchHbarPools, readSpecFile, VenueEnv } from '@sealededge/agents';
+import { defaultMomentumSpec, parseSpec } from '@sealededge/strategies';
+import { upsertEnv } from './lib/envfile';
+import { RunLog, loadDotEnv } from './lib/runlog';
+
+loadDotEnv();
+const log = new RunLog('setup-accounts');
+const newTopic = process.argv.includes('--new-topic');
+
+const Env = VenueEnv.partial({ SAUCERSWAP_ROUTER_ID: true }).extend({
+  OPERATOR_ID: z.string().regex(/^\d+\.\d+\.\d+$/),
+  OPERATOR_KEY: z.string().min(32),
+  SELLER_FUND_HBAR: z.coerce.number().default(40),
+  BUYER_FUND_HBAR: z.coerce.number().default(20),
+  DRIVER_FUND_HBAR: z.coerce.number().default(60),
+  SPEC_PATH: z.string().default('config/specs/momentum.json'),
+});
+
+async function main() {
+  const env = await log.step('env validated', async () => parseEnv(Env));
+  if (!env) return log.finish();
+  const operator = createClient({ accountId: env.OPERATOR_ID, privateKey: env.OPERATOR_KEY });
+  const mirror = new MirrorClient(env.MIRROR_URL);
+
+  await log.step('operator account reachable and funded', async () => {
+    const need = env.SELLER_FUND_HBAR + env.BUYER_FUND_HBAR + env.DRIVER_FUND_HBAR + 5;
+    const bal = (await mirror.account(env.OPERATOR_ID)).balance.balance / 1e8;
+    if (bal < need) throw new Error(`operator has ${bal.toFixed(1)} HBAR, needs about ${need}`);
+    return `${bal.toFixed(1)} HBAR`;
+  });
+
+  const accounts = [
+    { role: 'SELLER_MOMENTUM', fund: env.SELLER_FUND_HBAR },
+    { role: 'BUYER', fund: env.BUYER_FUND_HBAR },
+    { role: 'DRIVER', fund: env.DRIVER_FUND_HBAR },
+  ];
+  for (const a of accounts) {
+    await log.step(`account ${a.role}`, async () => {
+      if (process.env[`${a.role}_ID`] && process.env[`${a.role}_KEY`]) return `exists ${process.env[`${a.role}_ID`]}`;
+      const key = PrivateKey.generateECDSA();
+      const res = await new AccountCreateTransaction().setKey(key.publicKey).setInitialBalance(new Hbar(a.fund)).execute(operator);
+      const id = (await res.getReceipt(operator)).accountId!.toString();
+      upsertEnv(`${a.role}_KEY`, key.toStringRaw());
+      upsertEnv(`${a.role}_ID`, id);
+      return `created ${id} with ${a.fund} HBAR (key saved to .env, not printed)`;
+    });
+  }
+
+  await log.step('ENS manager wallet (Sepolia)', async () => {
+    if (process.env.ENS_MANAGER_KEY) return `exists ${new Wallet(process.env.ENS_MANAGER_KEY).address}`;
+    const w = Wallet.createRandom();
+    upsertEnv('ENS_MANAGER_KEY', w.privateKey);
+    return `created ${w.address}. Fund it with Sepolia ETH and make it the owner of ENS_ROOT_NAME`;
+  });
+
+  const pool = await log.step('SaucerSwap pool selected', async () => {
+    const pools = await fetchHbarPools({ apiUrl: env.SAUCERSWAP_API_URL, apiKey: env.SAUCERSWAP_API_KEY });
+    const r = choosePool(pools, { apiUrl: env.SAUCERSWAP_API_URL, minLiquidityHbar: env.MIN_LIQUIDITY_HBAR, poolContractId: env.SAUCERSWAP_POOL_CONTRACT_ID });
+    log.info(r.note);
+    return r.pool;
+  });
+
+  await log.step('strategy spec written', async () => {
+    if (existsSync(env.SPEC_PATH)) {
+      const spec = parseSpec(readSpecFile(env.SPEC_PATH));
+      return `kept existing ${env.SPEC_PATH} (pool ${spec.pair.poolContractId}); edit it BEFORE running setup:ens --seal`;
+    }
+    if (!pool) throw new Error('no pool selected');
+    mkdirSync('config/specs', { recursive: true });
+    const { poolContractId, whbarTokenId, assetTokenId, assetSymbol, assetDecimals } = pool;
+writeFileSync(
+  env.SPEC_PATH,
+  `${JSON.stringify(defaultMomentumSpec({ poolContractId, whbarTokenId, assetTokenId, assetSymbol, assetDecimals }), null, 2)}\n`,
+);
+    return `wrote ${env.SPEC_PATH}`;
+  });
+
+  await log.step('HCS topic for momentum seller', async () => {
+    if (process.env.SELLER_MOMENTUM_TOPIC_ID && !newTopic) return `exists ${process.env.SELLER_MOMENTUM_TOPIC_ID}`;
+    const sellerKey = PrivateKey.fromStringECDSA(process.env.SELLER_MOMENTUM_KEY!);
+    const res = await new TopicCreateTransaction().setTopicMemo('sealededge:momentum').setSubmitKey(sellerKey.publicKey).execute(operator);
+    const id = (await res.getReceipt(operator)).topicId!.toString();
+    upsertEnv('SELLER_MOMENTUM_TOPIC_ID', id);
+    return `created ${id}; only the seller key can submit`;
+  });
+
+  if (!env.SAUCERSWAP_ROUTER_ID) {
+    log.check('SAUCERSWAP_ROUTER_ID set', false, 'copy the V1 testnet router contract id from the SaucerSwap docs (Contract Deployments), put it in .env, rerun');
+    return log.finish();
+  }
+  const spec = parseSpec(readSpecFile(env.SPEC_PATH));
+  for (const role of ['SELLER_MOMENTUM', 'BUYER', 'DRIVER']) {
+    const id = process.env[`${role}_ID`]!;
+    const client = createClient({ accountId: id, privateKey: process.env[`${role}_KEY`]! });
+    await log.step(`${role}: associate ${spec.pair.assetSymbol}`, async () => ((await associateToken(client, id, spec.pair.assetTokenId)) ? 'associated' : 'already associated'));
+    if (role !== 'BUYER') {
+      await log.step(`${role}: approve router to spend ${spec.pair.assetSymbol}`, async () => {
+        await approveRouter(client, id, spec.pair.assetTokenId, env.SAUCERSWAP_ROUTER_ID!);
+        return 'approved';
+      });
+    }
+  }
+  log.finish();
+}
+
+main().catch((e) => {
+  log.check('unexpected error', false, String(e));
+  log.finish();
+});

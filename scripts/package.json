@@ -1,0 +1,16 @@
+{
+  "name": "@sealededge/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@hashgraph/sdk": "^2.54.0",
+    "@sealededge/agents": "workspace:*",
+    "@sealededge/core": "workspace:*",
+    "@sealededge/ens": "workspace:*",
+    "@sealededge/hedera": "workspace:*",
+    "@sealededge/strategies": "workspace:*",
+    "ethers": "^6.13.4",
+    "zod": "^3.24.1"
+  }
+}
