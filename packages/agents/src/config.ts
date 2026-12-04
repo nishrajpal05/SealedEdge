@@ -2,13 +2,15 @@ import { readFileSync } from 'node:fs';
 import { z } from 'zod';
 
 const num = (def: number) => z.coerce.number().default(def);
+const optionalString = z.preprocess((value) => (value === '' ? undefined : value), z.string().optional());
+const optionalId = z.preprocess((value) => (value === '' ? undefined : value), z.string().regex(/^\d+\.\d+\.\d+$/).optional());
 
 export const VenueEnv = z.object({
   MIRROR_URL: z.string().url().default('https://testnet.mirrornode.hedera.com'),
   SAUCERSWAP_API_URL: z.string().url().default('https://test-api.saucerswap.finance'),
-  SAUCERSWAP_API_KEY: z.string().optional(),
+  SAUCERSWAP_API_KEY: optionalString,
   SAUCERSWAP_ROUTER_ID: z.string().regex(/^\d+\.\d+\.\d+$/, 'copy the V1 testnet router contract id from the SaucerSwap docs'),
-  SAUCERSWAP_POOL_CONTRACT_ID: z.string().regex(/^\d+\.\d+\.\d+$/).optional(),
+  SAUCERSWAP_POOL_CONTRACT_ID: optionalId,
   MIN_LIQUIDITY_HBAR: num(1000),
   SLIPPAGE_BPS: num(100),
   MAX_IMPACT_BPS: num(100),
