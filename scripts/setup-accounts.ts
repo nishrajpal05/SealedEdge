@@ -13,7 +13,8 @@ loadDotEnv();
 const log = new RunLog('setup-accounts');
 const newTopic = process.argv.includes('--new-topic');
 
-const Env = VenueEnv.partial({ SAUCERSWAP_ROUTER_ID: true }).extend({
+const Env = VenueEnv.extend({
+  SAUCERSWAP_ROUTER_ID: z.preprocess((value) => (value === '' ? undefined : value), VenueEnv.shape.SAUCERSWAP_ROUTER_ID.optional()),
   OPERATOR_ID: z.string().regex(/^\d+\.\d+\.\d+$/),
   OPERATOR_KEY: z.string().min(32),
   SELLER_FUND_HBAR: z.coerce.number().default(40),
@@ -74,10 +75,7 @@ async function main() {
     if (!pool) throw new Error('no pool selected');
     mkdirSync('config/specs', { recursive: true });
     const { poolContractId, whbarTokenId, assetTokenId, assetSymbol, assetDecimals } = pool;
-writeFileSync(
-  env.SPEC_PATH,
-  `${JSON.stringify(defaultMomentumSpec({ poolContractId, whbarTokenId, assetTokenId, assetSymbol, assetDecimals }), null, 2)}\n`,
-);
+    writeFileSync(env.SPEC_PATH, `${JSON.stringify(defaultMomentumSpec({ poolContractId, whbarTokenId, assetTokenId, assetSymbol, assetDecimals }), null, 2)}\n`);
     return `wrote ${env.SPEC_PATH}`;
   });
 
