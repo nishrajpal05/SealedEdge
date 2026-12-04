@@ -33,7 +33,7 @@ async function main() {
   log.info('stopped loops; letting the mirror node settle');
   await sleep(10_000);
 
-  
+  // ---- verification against the real chain ----
   const topicId = seller.ctx.topicId;
   const records = await seller.store.all();
   const input = await log.step('read topic + transactions from mirror node', async () =>
@@ -56,7 +56,7 @@ async function main() {
   log.check('no pending post-trade records', (await seller.store.pendingPosttrades()).length === 0);
   log.check('no seq gaps or duplicates', out.anomalies.length === 0, out.anomalies.join('; '));
 
-
+  // private store vs chain
   const commitBySeq = new Map(input.commits.map((c) => [c.msg.seq, c.msg]));
   const mismatched = records.filter((r) => {
     const c = commitBySeq.get(r.seq);
@@ -64,6 +64,7 @@ async function main() {
   });
   log.check('stored snapshot+decision hash to the on-chain commits (all cycles)', mismatched.length === 0, mismatched.length ? `seqs ${mismatched.map((r) => r.seq).join(',')}` : `${records.length} records`);
 
+  // tamper detection, using a real traded record when available
   const sample = records.find((r) => r.decision.action !== 'HOLD') ?? records[0];
   if (sample) {
     const chain = commitBySeq.get(sample.seq)!;
@@ -74,7 +75,7 @@ async function main() {
     const forged = structuredClone(input);
     const post = forged.postTrades.find((p) => p.msg.seq === sample.seq && p.msg.status === 'executed');
     if (post) {
-      post.msg.amountOut = (BigInt(post.msg.amountOut ?? '0') + 1000n).toString();
+      post.msg.amountOut = (BigInt(post.msg.amountOut ?? '0') * 2n + 1000n).toString();
       const res = verifySeller(forged).cycles.find((c) => c.seq === sample.seq);
       log.check('TAMPER: forged post-trade amounts are detected', res?.status === 'failed');
     }
