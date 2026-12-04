@@ -53,7 +53,7 @@ export class MirrorClient {
     return `${this.baseUrl.replace(/\/$/, '')}${path}`;
   }
 
-
+  /** All messages with sequence number greater than `afterSeq`, in order, following pagination links. */
   async topicMessages(topicId: string, afterSeq = 0): Promise<RawTopicMessage[]> {
     const out: RawTopicMessage[] = [];
     const seqFilter = afterSeq > 0 ? `&sequencenumber=gt:${afterSeq}` : '';
@@ -78,6 +78,7 @@ export class MirrorClient {
     });
   }
 
+  /** Poll until the mirror node has the message, or throw a specific timeout error. */
   async awaitTopicMessage(topicId: string, seq: number, timeoutMs = 45_000): Promise<RawTopicMessage> {
     const deadline = Date.now() + timeoutMs;
     for (;;) {
@@ -90,6 +91,7 @@ export class MirrorClient {
     }
   }
 
+  /** `txId` in SDK form ("0.0.1@1700000000.123456789") or mirror form. */
   async transaction(txId: string): Promise<MirrorTx[] | null> {
     const res = await fetchJson(this.url(`/api/v1/transactions/${toMirrorTxId(txId)}`), TransactionsResponse, {
       call: `mirror.transaction(${txId})`,
@@ -126,7 +128,7 @@ export class MirrorClient {
     return res !== null && res.deleted !== true;
   }
 
-
+  /** Read-only EVM call (`eth_call` equivalent). `to` is a 0x EVM address; returns the 0x result. */
   async contractCall(to: string, data: string): Promise<string> {
     const res = await fetchJson(this.url('/api/v1/contracts/call'), ContractCallResponse, {
       call: `mirror.contractCall(${to})`,
@@ -139,7 +141,7 @@ export class MirrorClient {
   }
 }
 
-
+/** "0.0.100@1700000000.123456789" -> "0.0.100-1700000000-123456789". Idempotent on mirror form. */
 export function toMirrorTxId(txId: string): string {
   const m = /^(\d+\.\d+\.\d+)@(\d+)\.(\d+)$/.exec(txId);
   return m ? `${m[1]}-${m[2]}-${m[3]}` : txId;
