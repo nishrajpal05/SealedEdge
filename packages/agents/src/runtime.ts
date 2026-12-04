@@ -32,7 +32,7 @@ export async function createSellerRuntime(env: SellerEnv, log: Logger = createLo
     gasLimit: env.SWAP_GAS,
     log,
   });
-  const store = new FileSellerStore(`${env.DATA_DIR}/seller-${spec.name}`);
+  const store = new FileSellerStore(`${env.DATA_DIR}/seller-${spec.name}-${env.SELLER_MOMENTUM_TOPIC_ID}`);
   return {
     ctx: { sellerId: `${spec.name}.${env.ENS_ROOT_NAME}`, topicId: env.SELLER_MOMENTUM_TOPIC_ID, spec, specHash: specHash(spec) },
     deps: { ledger: new HederaLedger(client, mirror), venue, store, log, now: () => Date.now() },
