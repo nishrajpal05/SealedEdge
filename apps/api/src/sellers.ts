@@ -53,7 +53,7 @@ export function createSellerDirectory(opts: Options): SellerDirectory {
           const seller = fromEns(await reader.readSeller(name));
           if (seller) return seller;
         } catch {
-         
+          // Fall back to the configured seller when ENS is unavailable.
         }
       }
       return fb ? fromFallback(fb) : null;
