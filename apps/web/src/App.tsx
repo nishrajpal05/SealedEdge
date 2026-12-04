@@ -20,7 +20,7 @@ function ThemeToggle() {
     try {
       localStorage.setItem('se-theme', next);
     } catch {
-      
+      // Theme changes still apply for this session when storage is unavailable.
     }
     setTheme(next);
   };
