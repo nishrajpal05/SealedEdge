@@ -7,7 +7,7 @@ import {
   type Client,
 } from '@hashgraph/sdk';
 
-
+/** Associates `tokenId` with the client's operator account. Returns false if it was already associated. */
 export async function associateToken(client: Client, accountId: string, tokenId: string): Promise<boolean> {
   try {
     const res = await new TokenAssociateTransaction().setAccountId(accountId).setTokenIds([tokenId]).execute(client);
@@ -19,7 +19,11 @@ export async function associateToken(client: Client, accountId: string, tokenId:
   }
 }
 
-
+/**
+ * Lets the router pull the asset token from the account (needed for SELL swaps).
+ * HTS rejects allowances above the token's max supply, so approve the current total supply:
+ * the account can never hold more than that, so it behaves as "unlimited" without being rejected.
+ */
 export async function approveRouter(client: Client, ownerId: string, tokenId: string, routerContractId: string): Promise<void> {
   const info = await new TokenInfoQuery().setTokenId(TokenId.fromString(tokenId)).execute(client);
   const res = await new AccountAllowanceApproveTransaction()
