@@ -1,3 +1,4 @@
+/* global process, fetch, console */
 const id = process.argv[2] ?? '0.0.8648678';
 const m = 'https://testnet.mirrornode.hedera.com/api/v1';
 const api = await (await fetch('https://test-api.saucerswap.finance/pools')).json();
