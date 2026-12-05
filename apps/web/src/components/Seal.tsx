@@ -1,5 +1,6 @@
 export type SealState = 'sealed' | 'landing' | 'failed' | 'hold' | 'pending';
 
+/** Wax-seal glyph. `landing` plays the stamp animation once (disabled under prefers-reduced-motion). */
 export function Seal({ state, size = 22 }: { state: SealState; size?: number }) {
   const label = { sealed: 'Verified', landing: 'Newly sealed', failed: 'Failed verification', hold: 'Sealed, no trade', pending: 'Awaiting execution' }[state];
   return (

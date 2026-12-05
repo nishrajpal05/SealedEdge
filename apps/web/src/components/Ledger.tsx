@@ -10,7 +10,7 @@ function sealState(c: CycleVerdict, fresh: boolean): SealState {
   return fresh ? 'landing' : 'sealed';
 }
 
-function Row({ c, topicId, fresh }: { c: CycleVerdict; topicId: string; fresh: boolean }) {
+function Row({ c, topicId, fresh, simulated }: { c: CycleVerdict; topicId: string; fresh: boolean; simulated?: boolean }) {
   const [open, setOpen] = useState(false);
   const checks = c.checks;
   return (
@@ -51,13 +51,19 @@ function Row({ c, topicId, fresh }: { c: CycleVerdict; topicId: string; fresh: b
           ) : null}
           <dt>Proof</dt>
           <dd className="links">
-            {c.commitTs ? (
+            {simulated ? (
+              <span className="muted">SIMULATED — no live HashScan transaction</span>
+            ) : (
               <>
-                <a href={hashscanTx(c.commitTs)} target="_blank" rel="noreferrer">commit on HashScan</a>
-                <a href={mirrorMessageUrl(topicId, c.commitTs)} target="_blank" rel="noreferrer">raw mirror message</a>
+                {c.commitTs ? (
+                  <>
+                    <a href={hashscanTx(c.commitTs)} target="_blank" rel="noreferrer">commit on HashScan</a>
+                    <a href={mirrorMessageUrl(topicId, c.commitTs)} target="_blank" rel="noreferrer">raw mirror message</a>
+                  </>
+                ) : null}
+                {c.txId ? <a href={hashscanTx(c.txId)} target="_blank" rel="noreferrer">swap on HashScan</a> : null}
               </>
-            ) : null}
-            {c.txId ? <a href={hashscanTx(c.txId)} target="_blank" rel="noreferrer">swap on HashScan</a> : null}
+            )}
           </dd>
           {c.notes.length ? (
             <>
@@ -73,12 +79,12 @@ function Row({ c, topicId, fresh }: { c: CycleVerdict; topicId: string; fresh: b
 
 const flag = (v: boolean | null) => (v === null ? <span className="muted">n/a</span> : v ? <span className="ok">pass</span> : <span className="bad">fail</span>);
 
-export function Ledger({ report, freshAfter }: { report: SellerReport; freshAfter: number }) {
+export function Ledger({ report, freshAfter, simulated }: { report: SellerReport; freshAfter: number; simulated?: boolean }) {
   const rows = [...report.cycles].reverse();
   return (
     <ol className="ledger" aria-label="Sealed decisions, newest first">
       {rows.map((c) => (
-        <Row key={c.seq} c={c} topicId={report.seller.topicId} fresh={c.seq > freshAfter} />
+        <Row key={c.seq} c={c} topicId={report.seller.topicId} fresh={c.seq > freshAfter} simulated={simulated} />
       ))}
     </ol>
   );
