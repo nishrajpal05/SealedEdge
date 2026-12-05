@@ -32,7 +32,12 @@ const SEPOLIA_LOGS_FALLBACK_RPC = 'https://ethereum-sepolia-rpc.publicnode.com';
 const isLogRangeError = (err: unknown): boolean =>
   /block range|maximum block range|ranges over|limited to \d+ - \d+ blocks/i.test(String((err as Error)?.message ?? err));
 
-const POLICY = { timeoutMs: 20_000, retries: 2, isRetryable: (err: unknown) => !isLogRangeError(err) };
+function extractHeadBlock(err: unknown): bigint | null {
+  const m = /head\s+(\d+)/i.exec(String((err as Error)?.message ?? err));
+  return m ? BigInt(m[1]!) : null;
+}
+
+const POLICY = { timeoutMs: 20_000, retries: 2, isRetryable: (err: unknown) => !isLogRangeError(err) && extractHeadBlock(err) === null };
 const read = <T>(label: string, fn: () => Promise<T>) => withPolicy(label, fn, POLICY);
 
 export class EnsReader {
@@ -95,18 +100,25 @@ export class EnsReader {
     const fromStart = BigInt(this.opts.fromBlock ?? 0);
     const labels = new Set<string>();
     let logsClient = client;
-    let maxHead = latest;
+    let maxHead = latest > 2n && fromStart <= latest - 2n ? latest - 2n : latest;
     for (let from = fromStart; from <= maxHead; from += chunk) {
       const to = maxHead < from + chunk - 1n ? maxHead : from + chunk - 1n;
-      const fetchChunk = (c: EnsPublicClient, end: bigint) =>
-        read(`ens.v2.subnames(${root},${from})`, () =>
-          getLogs(c, {
-            address: registryAddress,
-            events: labelRegisteredEventSnippet,
-            fromBlock: from,
-            toBlock: end,
-          }),
-        );
+      const fetchChunk = async (c: EnsPublicClient, end: bigint) => {
+        try {
+          return await read(`ens.v2.subnames(${root},${from})`, () =>
+            getLogs(c, { address: registryAddress, events: labelRegisteredEventSnippet, fromBlock: from, toBlock: end }),
+          );
+        } catch (err) {
+          const lagHead = extractHeadBlock(err);
+          if (lagHead !== null && lagHead < end && from <= lagHead) {
+            maxHead = lagHead > 1n && from <= lagHead - 1n ? lagHead - 1n : lagHead;
+            return read(`ens.v2.subnames(${root},${from})`, () =>
+              getLogs(c, { address: registryAddress, events: labelRegisteredEventSnippet, fromBlock: from, toBlock: maxHead }),
+            );
+          }
+          throw err;
+        }
+      };
       let logs;
       try {
         logs = await fetchChunk(logsClient, to);
@@ -115,7 +127,8 @@ export class EnsReader {
         const alt = await this.fallbackLogsClient(client);
         if (!alt) throw err;
         logsClient = alt;
-        maxHead = await read('ens.v2.fallbackBlockNumber', () => logsClient.getBlockNumber());
+        const fbLatest = await read('ens.v2.fallbackBlockNumber', () => logsClient.getBlockNumber());
+        maxHead = fbLatest > 2n && from <= fbLatest - 2n ? fbLatest - 2n : fbLatest;
         const clampedTo = maxHead < from + chunk - 1n ? maxHead : from + chunk - 1n;
         if (from > clampedTo) break;
         logs = await fetchChunk(logsClient, clampedTo);
