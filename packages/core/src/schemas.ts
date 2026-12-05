@@ -97,7 +97,22 @@ export const PostTradeMessage = z
   .strict();
 export type PostTradeMessage = z.infer<typeof PostTradeMessage>;
 
-export const HcsMessage = z.discriminatedUnion('t', [CommitMessage, PostTradeMessage]);
+export const DecisionLogMessage = z.object({
+  v: z.literal(1), t: z.literal('decision'), buyerId: z.string().min(1), seq: z.number().int().positive(),
+  seller: z.string().min(1), action: z.enum(['buy', 'sell', 'skip', 'drop', 'pause', 'resume']),
+  hbarTinybar: UIntString.optional(), sellerSeq: z.number().int().positive().optional(),
+  reason: z.string().max(400), ts: z.number().int().nonnegative(),
+}).strict();
+export type DecisionLogMessage = z.infer<typeof DecisionLogMessage>;
+
+export const ReceiptMessage = z.object({
+  v: z.literal(1), t: z.literal('receipt'), buyerId: z.string().min(1), seller: z.string().min(1),
+  sellerSeq: z.number().int().positive(), txId: z.string(), amountTinybar: UIntString,
+  rail: z.enum(['x402', 'transfer-fallback']), ts: z.number().int().nonnegative(),
+}).strict();
+export type ReceiptMessage = z.infer<typeof ReceiptMessage>;
+
+export const HcsMessage = z.discriminatedUnion('t', [CommitMessage, PostTradeMessage, DecisionLogMessage, ReceiptMessage]);
 export type HcsMessage = z.infer<typeof HcsMessage>;
 
 export interface Stamped<T> {

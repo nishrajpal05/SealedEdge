@@ -20,6 +20,7 @@ export const MirrorTx = z.object({
   consensus_timestamp: z.string(),
   result: z.string(),
   transaction_id: z.string(),
+  memo_base64: z.string().optional(),
   nonce: z.number().optional(),
   name: z.string().optional(),
   charged_tx_fee: z.number().optional(),
@@ -93,6 +94,7 @@ export class MirrorClient {
 
   /** `txId` in SDK form ("0.0.1@1700000000.123456789") or mirror form. */
   async transaction(txId: string): Promise<MirrorTx[] | null> {
+    if (!isValidTxId(txId)) throw new ExternalCallError(`mirror.transaction(${txId})`, 'INVALID_TX_ID', 'invalid Hedera transaction id');
     const res = await fetchJson(this.url(`/api/v1/transactions/${toMirrorTxId(txId)}`), TransactionsResponse, {
       call: `mirror.transaction(${txId})`,
       nullOn: [404],
@@ -139,6 +141,11 @@ export class MirrorClient {
     if (!res) throw new ExternalCallError(`mirror.contractCall(${to})`, 404, 'no response');
     return res.result;
   }
+}
+
+/** True if `txId` matches SDK (`0.0.1@1700000000.123456789`) or mirror (`0.0.1-1700000000-123456789`) format. */
+export function isValidTxId(txId: string): boolean {
+  return /^\d+\.\d+\.\d+(@\d+\.\d+|-\d+-\d+)$/.test(txId);
 }
 
 /** "0.0.100@1700000000.123456789" -> "0.0.100-1700000000-123456789". Idempotent on mirror form. */

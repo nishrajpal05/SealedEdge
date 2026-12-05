@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { checkRevealedRecord, hashOf, type SellerReport } from '@sealededge/core/browser';
 
+/** Hashes a pasted {snapshot, decision} in the browser and compares it with what was committed on HCS. */
 export function CheckRecord({ report }: { report: SellerReport }) {
   const committed = report.cycles.filter((c) => c.commitHashes);
   const [seq, setSeq] = useState<number | ''>(committed[committed.length - 1]?.seq ?? '');

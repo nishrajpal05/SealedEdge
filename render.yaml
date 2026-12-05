@@ -1,0 +1,106 @@
+services:
+  - type: web
+    name: sealededge-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: pnpm --filter @sealededge/api start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8787"
+      - key: ENS_ROOT_NAME
+        value: sealededge.eth
+      - key: ENS_FROM_BLOCK
+        value: "12268740"
+      - key: ASSET_TOKEN_ID
+        value: 0.0.5449
+      - key: MIRROR_URL
+        value: https://testnet.mirrornode.hedera.com
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: ALLOW_LOCAL_ENDPOINTS
+        value: "false"
+
+  - type: web
+    name: sealededge-seller-momentum
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: pnpm seller momentum
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /app/data
+      - key: ENS_ROOT_NAME
+        value: sealededge.eth
+      - key: SAUCERSWAP_ROUTER_ID
+        value: 0.0.19264
+      - key: SELLER_MOMENTUM_ID
+        sync: false
+      - key: SELLER_MOMENTUM_KEY
+        sync: false
+      - key: SELLER_MOMENTUM_TOPIC_ID
+        sync: false
+      - key: SELLER_MOMENTUM_REVEAL
+        value: "false"
+      - key: SAUCERSWAP_API_KEY
+        sync: false
+
+  - type: web
+    name: sealededge-seller-meanrev
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: pnpm seller meanrev
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /app/data
+      - key: ENS_ROOT_NAME
+        value: sealededge.eth
+      - key: SAUCERSWAP_ROUTER_ID
+        value: 0.0.19264
+      - key: SELLER_MEANREV_ID
+        sync: false
+      - key: SELLER_MEANREV_KEY
+        sync: false
+      - key: SELLER_MEANREV_TOPIC_ID
+        sync: false
+      - key: SELLER_MEANREV_REVEAL
+        value: "false"
+      - key: SAUCERSWAP_API_KEY
+        sync: false
+
+  - type: web
+    name: sealededge-buyer
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerCommand: pnpm buyer
+    healthCheckPath: /health
+    envVars:
+      - key: DATA_DIR
+        value: /app/data
+      - key: ENS_ROOT_NAME
+        value: sealededge.eth
+      - key: ENS_FROM_BLOCK
+        value: "12268740"
+      - key: SEPOLIA_RPC_URL
+        sync: false
+      - key: SAUCERSWAP_ROUTER_ID
+        value: 0.0.19264
+      - key: BUYER_ID
+        sync: false
+      - key: BUYER_KEY
+        sync: false
+      - key: BUYER_TOPIC_ID
+        sync: false
+      - key: BUYER_CONTROL_TOKEN
+        sync: false
+      - key: BUYER_EDGE_GATE
+        value: "true"
+      - key: ALLOW_LOCAL_ENDPOINTS
+        value: "false"
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

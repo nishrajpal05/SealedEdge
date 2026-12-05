@@ -30,13 +30,14 @@ export async function runDriverCycle(venue: Venue, cfg: DriverConfig, elapsedSec
   return { side, ...(await venue.swap({ side, amountIn })) };
 }
 
-export function startDriverLoop(venue: Venue, cfg: DriverConfig, log: Logger): LoopHandle {
+export function startDriverLoop(venue: Venue, cfg: DriverConfig, log: Logger, onCycle?: (r: SwapResult & { side: DriverSide }) => void): LoopHandle {
   const startedAt = Date.now();
   return startLoop(
     'driver',
     cfg.intervalSec * 1000,
     () => runDriverCycle(venue, cfg, (Date.now() - startedAt) / 1000),
     log,
-    (r) => log.info('driver swap', { side: r.side, status: r.status, txId: r.txId, note: r.note }),
+    (r) => { log.info('driver swap', { side: r.side, status: r.status, txId: r.txId, note: r.note }); onCycle?.(r); },
+    (r) => r.status === 'failed' && /INSUFFICIENT_PAYER_BALANCE/i.test(r.note ?? ''),
   );
 }

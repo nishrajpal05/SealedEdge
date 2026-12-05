@@ -1,4 +1,4 @@
-import type { ZodType, ZodTypeDef } from 'zod';
+import type { ZodType } from 'zod';
 import { ExternalCallError } from './errors';
 import { withPolicy, type PolicyOptions } from './policy';
 
@@ -12,7 +12,7 @@ export interface FetchJsonOptions extends PolicyOptions {
 }
 
 
-export async function fetchJson<T>(url: string, schema: ZodType<T, ZodTypeDef, unknown>, opts: FetchJsonOptions): Promise<T | null> {
+export async function fetchJson<T>(url: string, schema: ZodType<T>, opts: FetchJsonOptions): Promise<T | null> {
   return withPolicy(
     opts.call,
     async () => {

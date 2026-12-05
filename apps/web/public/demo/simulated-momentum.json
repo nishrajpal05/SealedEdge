@@ -1,0 +1,365 @@
+{
+  "kind": "simulated-demo",
+  "exportedAt": "2026-12-04T20:00:00.000Z",
+  "report": {
+    "seller": {
+      "name": "momentum.sealededge.eth (SIMULATED)",
+      "topicId": "0.0.0000000",
+      "accountId": "0.0.9999999",
+      "source": "env-fallback",
+      "sealHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4",
+      "sealMatchesCommits": true,
+      "records": {}
+    },
+    "summary": {
+      "cycles": 12,
+      "executed": 3,
+      "held": 9,
+      "verified": 3,
+      "failed": 0,
+      "pending": 0,
+      "preCommitRatio": 1,
+      "executionMatchRatio": 1,
+      "specConsistent": true,
+      "specHashes": [
+        "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+      ],
+      "firstCommitTs": "1796400060.100000000",
+      "lastCommitTs": "1796400720.100000000"
+    },
+    "cycles": [
+      {
+        "seq": 1,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400060.100000000",
+        "commitHashes": {
+          "snapshotHash": "3deb73cee37ab08bae18fd19bed1fa8aaf4f477e3b1d18065832aeac8559bf96",
+          "decisionHash": "1c26a6e5b47575295f10a39626018b7c609cafdd48e5a17f8d3d76613e7e3f59",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400061.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 2,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400120.100000000",
+        "commitHashes": {
+          "snapshotHash": "a260acf6c7a77fe512c4aec99dd45415502be994e4029a19e786c6090637a9d0",
+          "decisionHash": "7ed41e99a2ace58c025ae584d294bbd3cb6b402312446522a6445f9e13e9d327",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400121.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 3,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400180.100000000",
+        "commitHashes": {
+          "snapshotHash": "c5842f53496a5933b90e2cc8dd835de5c477f58f8985e3917a472a8495a379bd",
+          "decisionHash": "f7407a01d3bf9edd84c62b8772cb49c181bcbf21ca339950572e10fcac0688fe",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400181.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 4,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400240.100000000",
+        "commitHashes": {
+          "snapshotHash": "b36e0e22d68c6b7af2c7c28fe8b8e8fab3a9b6ff53decb4b626b9e0f18fd7398",
+          "decisionHash": "d839a3dc7c3656bdbafaf05f40fcb1302a89a2c4ec2330996ed274e18c0ce801",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400241.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 5,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400300.100000000",
+        "commitHashes": {
+          "snapshotHash": "da23ba0876d0320aaa68f3d46008a02542e06477b1fe1f4cad2d0a3d9bc4908d",
+          "decisionHash": "3ca470ffbc6be277b91ed20d56c4484ab1ed76d50446b6982c89cd2481e3a581",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400301.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 6,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400360.100000000",
+        "commitHashes": {
+          "snapshotHash": "bb6e190b1584d9d34452fe29363e2b56c19a2afd4a778c2b974371ccc8173243",
+          "decisionHash": "35ca16ecbb5b6355bd55490af0ffe91ec78bba658ee3247f5f52e55555ec0319",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400361.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 7,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400420.100000000",
+        "commitHashes": {
+          "snapshotHash": "0e7655d4ac6c22cab5ead10d59902b6bb02287d7dcb5056ef681a2e0a7d7c558",
+          "decisionHash": "e1df3d9a217ae2e4c23a73b7903e905b081cd2095ce7dcef2fc39fe8b69c5fe7",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400421.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 8,
+        "action": "BUY",
+        "status": "verified",
+        "commitTs": "1796400480.100000000",
+        "commitHashes": {
+          "snapshotHash": "0eb47ae68d55351cf605645c8251f3dcb22204af62dae048fb326e3031d764fc",
+          "decisionHash": "e219051d904ac51019f6c9918b1b1da1a35e305cf3d54edaaf7738f907bb251e",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400484.000000000",
+        "txId": "0.0.9999999@1796400482.000000001",
+        "execTs": "1796400482.500000000",
+        "leadNanos": "2400000000",
+        "checks": {
+          "committedBeforeExecuted": true,
+          "bindingOk": true,
+          "executionMatch": true,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 9,
+        "action": "BUY",
+        "status": "verified",
+        "commitTs": "1796400540.100000000",
+        "commitHashes": {
+          "snapshotHash": "60ce24c341953f238ef3f280e5f85baf1ca8d134f0f4d8052457da2e2bb35a1b",
+          "decisionHash": "e5e7425a6a0ffb0010ee2ab82d60c34a16806cea2df6ab2967d678004ead4c7f",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400544.000000000",
+        "txId": "0.0.9999999@1796400542.000000001",
+        "execTs": "1796400542.500000000",
+        "leadNanos": "2400000000",
+        "checks": {
+          "committedBeforeExecuted": true,
+          "bindingOk": true,
+          "executionMatch": true,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 10,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400600.100000000",
+        "commitHashes": {
+          "snapshotHash": "30fc55eff58c0c8b54081947cde945597bd77154f1630734af38e229edb32ac4",
+          "decisionHash": "e42908adb5adbd736449d20c59737a887108ab3d96c048549eebb3d1f65907f6",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400601.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 11,
+        "action": "SELL",
+        "status": "verified",
+        "commitTs": "1796400660.100000000",
+        "commitHashes": {
+          "snapshotHash": "67e37e7280e2669af1c4d23e531d5fe8bc4c1f10f88ec43ca631adbc97e7e437",
+          "decisionHash": "a36a8419fd37ce04dc07dd429f04c139d79de5ee23a5fda967f5cefa3d330d43",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400664.000000000",
+        "txId": "0.0.9999999@1796400662.000000002",
+        "execTs": "1796400662.500000000",
+        "leadNanos": "2400000000",
+        "checks": {
+          "committedBeforeExecuted": true,
+          "bindingOk": true,
+          "executionMatch": true,
+          "specConsistent": true
+        },
+        "notes": []
+      },
+      {
+        "seq": 12,
+        "action": "HOLD",
+        "status": "hold",
+        "commitTs": "1796400720.100000000",
+        "commitHashes": {
+          "snapshotHash": "825fda485aa0b37a522b9d99f91350db60b8003d2401e8302816e7ced56366f7",
+          "decisionHash": "384ed4fc3e49093e75425a813edc15767828fc17ea09b8e0340ec7c816b8754c",
+          "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4"
+        },
+        "postTradeTs": "1796400721.000000000",
+        "txId": null,
+        "execTs": null,
+        "leadNanos": null,
+        "checks": {
+          "committedBeforeExecuted": null,
+          "bindingOk": true,
+          "executionMatch": null,
+          "specConsistent": true
+        },
+        "notes": []
+      }
+    ],
+    "anomalies": [],
+    "generatedAt": 1796415000000
+  },
+  "proof": {
+    "commit": {
+      "v": 1,
+      "t": "commit",
+      "sellerId": "momentum.sealededge.eth",
+      "seq": 9,
+      "snapshotHash": "60ce24c341953f238ef3f280e5f85baf1ca8d134f0f4d8052457da2e2bb35a1b",
+      "decisionHash": "e5e7425a6a0ffb0010ee2ab82d60c34a16806cea2df6ab2967d678004ead4c7f",
+      "specHash": "5fb6a6a98dc243c3a567fd95974b2ece03806e6b29d426b5a11280de70bae1b4",
+      "ts": 1796400540000
+    },
+    "record": {
+      "seq": 9,
+      "snapshot": {
+        "v": 1,
+        "sellerId": "momentum.sealededge.eth",
+        "seq": 9,
+        "asOf": 1796400540000,
+        "assetTokenId": "0.0.5449",
+        "pool": {
+          "reserveHbar": "500000000000",
+          "reserveAsset": "1100000000"
+        },
+        "prices": [
+          0.2202,
+          0.2203,
+          0.2204,
+          0.2205,
+          0.2212,
+          0.2225,
+          0.2248,
+          0.223
+        ],
+        "position": {
+          "hbarTinybar": "1499950000",
+          "assetUnits": "22241992"
+        }
+      },
+      "decision": {
+        "v": 1,
+        "action": "BUY",
+        "sizeIn": "500000000",
+        "inAsset": "HBAR",
+        "reason": "signal-buy",
+        "metrics": {
+          "momentumBps": 82.1629,
+          "fast": 0.22343333,
+          "slow": 0.2216125,
+          "price": 0.223
+        }
+      }
+    },
+    "tamperedDecision": {
+      "v": 1,
+      "action": "SELL",
+      "sizeIn": "500000000",
+      "inAsset": "HBAR",
+      "reason": "tampered-after-commit",
+      "metrics": {
+        "momentumBps": 82.1629,
+        "fast": 0.22343333,
+        "slow": 0.2216125,
+        "price": 0.223
+      }
+    }
+  }
+}

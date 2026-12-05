@@ -1,6 +1,7 @@
-import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { CommitMessage, Decision, PostTradeMessage, Snapshot } from '@sealededge/core';
+import { writeFileAtomically } from './atomicFile';
 
 export interface PrivateRecord {
   seq: number;
@@ -8,6 +9,7 @@ export interface PrivateRecord {
   decision: Decision;
   commit: CommitMessage;
   commitTs?: string;
+  commitFailed?: boolean;
   posttrade?: PostTradeMessage;
   posttradeTs?: string;
 }
@@ -19,6 +21,7 @@ interface State {
 
 export interface SellerStore {
   nextSeq(): Promise<number>;
+  setMinNextSeq?(seq: number): void;
   addSample(price: number, at: number): Promise<void>;
   recentPrices(n: number): Promise<number[]>;
   put(rec: PrivateRecord): Promise<void>;
@@ -33,8 +36,13 @@ const MAX_SAMPLES = 500;
 export class FileSellerStore implements SellerStore {
   private state: State | undefined;
   private queue: Promise<unknown> = Promise.resolve();
+  private minNextSeq = 1;
 
   constructor(private readonly dir: string) {}
+
+  setMinNextSeq(seq: number): void {
+    if (Number.isInteger(seq) && seq > this.minNextSeq) this.minNextSeq = seq;
+  }
 
   private get file() {
     return join(this.dir, 'state.json');
@@ -55,10 +63,7 @@ export class FileSellerStore implements SellerStore {
     const run = this.queue.then(async () => {
       const s = await this.load();
       const out = fn(s);
-      await mkdir(dirname(this.file), { recursive: true });
-      const tmp = `${this.file}.tmp`;
-      await writeFile(tmp, JSON.stringify(s));
-      await rename(tmp, this.file);
+      await writeFileAtomically(this.file, JSON.stringify(s));
       return out;
     });
     this.queue = run.catch(() => undefined);
@@ -67,8 +72,11 @@ export class FileSellerStore implements SellerStore {
 
   async nextSeq() {
     const s = await this.load();
-    const seqs = Object.keys(s.records).map(Number);
-    return (seqs.length ? Math.max(...seqs) : 0) + 1;
+    const records = Object.values(s.records);
+    const pending = records.filter((r) => !r.commitTs).map((r) => r.seq).sort((a, b) => a - b)[0];
+    if (pending !== undefined && pending >= this.minNextSeq) return pending;
+    const seqs = records.map((r) => r.seq);
+    return Math.max(this.minNextSeq, (seqs.length ? Math.max(...seqs) : 0) + 1);
   }
   addSample(price: number, at: number) {
     return this.mutate((s) => {

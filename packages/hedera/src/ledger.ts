@@ -42,7 +42,7 @@ export class HederaLedger implements Ledger {
 
   async submit(topicId: string, msg: HcsMessage): Promise<Stamped<HcsMessage>> {
     const payload = canonicalize(HcsMessage.parse(msg));
-    const label = `hcs.submit(${topicId}, ${msg.t}#${msg.seq})`;
+    const label = `hcs.submit(${topicId}, ${msg.t}#${("seq" in msg ? msg.seq : "sellerSeq" in msg ? msg.sellerSeq : 0)})`;
    
     const tx = new TopicMessageSubmitTransaction().setTopicId(topicId).setMessage(payload).freezeWith(this.client);
     const txId = tx.transactionId;

@@ -12,7 +12,7 @@ const [role = 'DRIVER', amountArg = '40'] = process.argv.slice(2);
 const Env = z.object({
   OPERATOR_ID: z.string().regex(/^\d+\.\d+\.\d+$/),
   OPERATOR_KEY: z.string().min(32),
-  MIRROR_URL: z.string().url().default('https://testnet.mirrornode.hedera.com'),
+  MIRROR_URL: z.preprocess((v) => v === '' ? undefined : v, z.string().url().default('https://testnet.mirrornode.hedera.com')),
 });
 
 async function main() {

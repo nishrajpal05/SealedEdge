@@ -8,6 +8,9 @@ export interface ResolvedSeller {
   topicId: string;
   accountId: string | null;
   assetTokenId: string | null;
+  capitalHbar: number;
+  band: { maxDrawdownPct: number; maxPositionPct: number };
+  endpoint: string | null;
   source: 'ens' | 'env-fallback';
   sealHash: string | null;
   records: Record<string, string>;
@@ -23,6 +26,8 @@ interface Options {
   root: string;
   fromBlock: number;
   fallback: FallbackSeller[];
+  /** Asset token of the traded pair (from the spec); ENS records do not carry it. */
+  assetTokenId?: string;
 }
 
 export function createSellerDirectory(opts: Options): SellerDirectory {
@@ -34,7 +39,10 @@ export function createSellerDirectory(opts: Options): SellerDirectory {
           name: v.name,
           topicId: v.parsed.topicId,
           accountId: v.parsed.agent.split(':')[2] ?? null,
-          assetTokenId: opts.fallback.find((f) => f.name === v.name)?.assetTokenId ?? null,
+          assetTokenId: v.parsed.capabilities.assetTokenId,
+          capitalHbar: v.parsed.capabilities.capitalHbar,
+          band: v.parsed.band,
+          endpoint: v.parsed.endpoint,
           source: 'ens',
           sealHash: v.parsed.seal,
           records: v.raw,
@@ -42,7 +50,8 @@ export function createSellerDirectory(opts: Options): SellerDirectory {
       : null;
 
   const fromFallback = (f: FallbackSeller): ResolvedSeller => ({
-    name: f.name, topicId: f.topicId, accountId: f.accountId, assetTokenId: f.assetTokenId, source: 'env-fallback', sealHash: null, records: {},
+    name: f.name, topicId: f.topicId, accountId: f.accountId, assetTokenId: f.assetTokenId, capitalHbar: f.capitalHbar ?? 20,
+    band: f.band ?? { maxDrawdownPct: 20, maxPositionPct: 75 }, endpoint: f.endpoint ?? null, source: 'env-fallback', sealHash: null, records: {},
   });
 
   return {
@@ -53,7 +62,7 @@ export function createSellerDirectory(opts: Options): SellerDirectory {
           const seller = fromEns(await reader.readSeller(name));
           if (seller) return seller;
         } catch {
-          // Fall back to the configured seller when ENS is unavailable.
+          /* ENS unreachable or name not set up: fall through to the labelled fallback */
         }
       }
       return fb ? fromFallback(fb) : null;
@@ -73,7 +82,10 @@ export function createSellerDirectory(opts: Options): SellerDirectory {
         if (s) out.set(name, { name, topicId: s.topicId, source: s.source, sealHash: s.sealHash });
       }
       for (const f of opts.fallback) {
-        if (!out.has(f.name)) out.set(f.name, { name: f.name, topicId: f.topicId, source: 'env-fallback', sealHash: null });
+        if (!out.has(f.name)) {
+          const s = await this.resolve(f.name);
+          if (s) out.set(f.name, { name: f.name, topicId: s.topicId, source: s.source, sealHash: s.sealHash });
+        }
       }
       return [...out.values()];
     },

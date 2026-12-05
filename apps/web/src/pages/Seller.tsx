@@ -3,6 +3,7 @@ import type { SellerReport } from '@sealededge/core/browser';
 import { fetchReport } from '../api';
 import { CheckRecord } from '../components/CheckRecord';
 import { Ledger } from '../components/Ledger';
+import { Replay } from '../components/Replay';
 import { formatDate, hashscanTopic, pct, shortHash } from '../format';
 
 const POLL_MS = 15_000;
@@ -46,6 +47,7 @@ export function Seller({ name }: { name: string }) {
   return (
     <main className="page">
       <a href="#/">← Market</a>
+      <p className="data-badge data-badge--live">LIVE TESTNET VERIFIER</p>
       <header className="seller-head">
         <h1>{report.seller.name}</h1>
         <p className="mono muted">
@@ -85,6 +87,7 @@ export function Seller({ name }: { name: string }) {
       {error ? <p className="bad" role="status">Showing last good data. Refresh failed: {error}</p> : null}
 
       <Ledger report={report} freshAfter={freshAfter} />
+      <Replay name={name} />
       <CheckRecord report={report} />
     </main>
   );
