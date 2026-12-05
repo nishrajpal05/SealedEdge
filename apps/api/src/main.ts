@@ -24,7 +24,7 @@ const mirror = new MirrorClient(env.MIRROR_URL);
 const app = createApp({
   directory,
   mirror,
-  corsOrigins: env.CORS_ORIGINS.split(',').map((s) => s.trim()),
+  corsOrigins: env.CORS_ORIGINS.split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean),
   cacheTtlMs: env.CACHE_TTL_MS,
   allowLocalEndpoints: env.ALLOW_LOCAL_ENDPOINTS,
   rateLimitPerMin: env.RATE_LIMIT_PER_MIN,
