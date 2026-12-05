@@ -3,3 +3,7 @@ export * from './records';
 export * from './nodes';
 export * from './reader';
 export * from './admin';
+export * from './v2-client';
+export * from './mandateRecords';
+export * from './mandate';
+export * from './browser';

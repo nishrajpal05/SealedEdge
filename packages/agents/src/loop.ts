@@ -5,7 +5,7 @@ export interface LoopHandle {
 }
 
 
-export function startLoop<T>(name: string, intervalMs: number, fn: () => Promise<T>, log: Logger, onResult?: (r: T) => void): LoopHandle {
+export function startLoop<T>(name: string, intervalMs: number, fn: () => Promise<T>, log: Logger, onResult?: (r: T) => void, shouldStop?: (r: T) => boolean): LoopHandle {
   let stopped = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let current: Promise<void> = Promise.resolve();
@@ -13,7 +13,7 @@ export function startLoop<T>(name: string, intervalMs: number, fn: () => Promise
   const tick = () => {
     const started = Date.now();
     current = fn()
-      .then((r) => onResult?.(r))
+      .then((r) => { onResult?.(r); if (shouldStop?.(r)) { stopped = true; log.warn(`${name} loop stopped by cycle safety condition`); } })
       .catch((err) => log.error(`${name} cycle failed`, { error: String((err as Error).message) }))
       .finally(() => {
         if (!stopped) timer = setTimeout(tick, Math.max(1_000, intervalMs - (Date.now() - started)));
