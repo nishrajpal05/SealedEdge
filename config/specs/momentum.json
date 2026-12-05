@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "name": "momentum",
+  "type": "momentum",
+  "pair": {
+    "venue": "saucerswap-v1",
+    "poolContractId": "0.0.2661044",
+    "whbarTokenId": "0.0.15058",
+    "assetTokenId": "0.0.5449",
+    "assetSymbol": "USDC",
+    "assetDecimals": 6
+  },
+  "params": {
+    "fastWindow": 3,
+    "slowWindow": 8,
+    "entryBps": 1,
+    "exitBps": 1,
+    "minHbarReserve": 5
+  },
+  "sizing": {
+    "type": "fixed-hbar",
+    "hbarPerTrade": 5,
+    "capitalHbar": 20
+  },
+  "intervalSec": 60,
+  "band": {
+    "maxDrawdownPct": 20,
+    "maxPositionPct": 75
+  }
+}
