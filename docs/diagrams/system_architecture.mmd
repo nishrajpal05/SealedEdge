@@ -1,0 +1,80 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'Inter, Segoe UI, sans-serif', 'fontSize': '14px', 'primaryColor': '#EEF2FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#4F46E5', 'lineColor': '#475569' }}}%%
+flowchart LR
+    subgraph UI["User Interfaces (React + Vite)"]
+        UI_MKT["Market Leaderboard<br/>(#/ · Soak & Scores)"]
+        UI_VER["Verifier & Replay<br/>(#/s/:name · CheckRecord)"]
+        UI_CON["Owner Console<br/>(#/console · EIP-1193)"]
+    end
+
+    subgraph OFFCHAIN["Off-Chain Runtimes (Node.js / TypeScript)"]
+        subgraph SELLER_BOX["Seller Agent"]
+            S_ENG["Strategy Engine<br/>(Momentum / Mean-Rev)"]
+            S_HASH["Canonical SHA-256<br/>(Spec, Snapshot, Decision)"]
+            S_HTTP["Seller HTTP Server<br/>(402 /decisions & /reveal)"]
+            S_ENG --> S_HASH --> S_HTTP
+        end
+        subgraph API_BOX["Public Read-Only API"]
+            API_SRV["Hono API<br/>(/market, /report, /replay)"]
+            VER_LIB["Core Verifier & Scorer<br/>(verifySeller, replay)"]
+            API_SRV --> VER_LIB
+        end
+        subgraph BUYER_BOX["Buyer Agent"]
+            B_EVAL["Mandate & Drop Gate<br/>(enforceMandate, score)"]
+            B_ALLOC["Allocator<br/>(Rules / Clamped LLM)"]
+            B_PAY["DecisionPurchaser<br/>(fallback / sim x402)"]
+            B_EVAL --> B_ALLOC --> B_PAY
+        end
+    end
+
+    subgraph ONCHAIN["On-Chain Networks"]
+        subgraph SEPOLIA["Ethereum Sepolia (ENSv2)"]
+            ENS_REG["ENSv2 Subregistry &<br/>Permissioned Resolvers<br/>(sealededge.eth)"]
+            ENS_MAN["Owner Mandate Records<br/>(buyer.sealededge.eth)"]
+        end
+        subgraph HEDERA["Hedera Testnet"]
+            HCS_S["HCS Seller Topics<br/>(commit & posttrade)"]
+            HCS_B["HCS Buyer Topic<br/>(decision & receipt)"]
+            SS_DEX["SaucerSwap V1 DEX<br/>(0.0.19264 / 0.0.2661044)"]
+        end
+    end
+
+    subgraph EXT["External Services"]
+        MIRROR["Hedera Mirror Node<br/>(REST & eth_call)"]
+        SS_API["SaucerSwap API<br/>(Pool Discovery)"]
+        ANTH["Anthropic API<br/>(Optional Allocator)"]
+    end
+
+    UI_MKT <--> API_SRV
+    UI_VER <--> API_SRV
+    UI_CON <-->|MetaMask setRecords| ENS_MAN
+    UI_CON <-->|kill/resume & status| B_EVAL
+
+    MIRROR -->|reserves & balances| S_ENG
+    SS_API -.->|pool discovery| S_ENG
+    S_HASH -->|1. commit| HCS_S
+    HCS_S -->|2. commitTs| MIRROR
+    S_ENG -->|3. swap after commit| SS_DEX
+    S_ENG -->|4. posttrade| HCS_S
+
+    ENS_REG -->|resolve seals| API_SRV
+    MIRROR -->|topics & TxFacts| VER_LIB
+    S_HTTP -.->|/reveal| API_SRV
+
+    ENS_REG -->|discover sellers| B_EVAL
+    ENS_MAN -->|live mandate| B_EVAL
+    MIRROR -->|verify history| B_EVAL
+    ANTH -.->|clamped budget| B_ALLOC
+    B_PAY <-->|402 GET /decisions| S_HTTP
+    B_PAY -->|HBAR transfer| HEDERA
+    B_PAY -->|mirror swap| SS_DEX
+    B_EVAL -->|audit log| HCS_B
+
+    classDef ui fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A;
+    classDef off fill:#F8FAFC,stroke:#334155,stroke-width:1.5px,color:#0F172A;
+    classDef chain fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#0F172A;
+    classDef ext fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#0F172A;
+
+    class UI_MKT,UI_VER,UI_CON ui;
+    class S_ENG,S_HASH,S_HTTP,API_SRV,VER_LIB,B_EVAL,B_ALLOC,B_PAY off;
+    class ENS_REG,ENS_MAN,HCS_S,HCS_B,SS_DEX chain;
+    class MIRROR,SS_API,ANTH ext;

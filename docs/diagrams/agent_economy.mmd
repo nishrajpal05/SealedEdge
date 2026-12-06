@@ -1,0 +1,40 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'Inter, Segoe UI, sans-serif', 'fontSize': '13px', 'primaryColor': '#EEF2FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#4F46E5', 'lineColor': '#334155' }}}%%
+flowchart LR
+    subgraph LEFT["Discovery & Pre-Trade Audit"]
+        direction TB
+        S1["1. Discover Sellers<br/>ENSv2 subnames, endpoint,<br/>topic, band, price, seal"]
+        S2["2. Seller Commits<br/>HCS commit hashes;<br/>gates /decisions/:seq"]
+        S3["3. Inspect & Score<br/>Mirror verifySeller() +<br/>0–100 score"]
+        S1 --> S2 --> S3
+    end
+
+    subgraph MID["Eligibility & 402 Settlement"]
+        direction TB
+        S4{"4. Eligible?<br/>• Unpaused &amp; not killed<br/>• No drift / seal mismatch<br/>• Not HOLD &amp; Edge Gate OK"}
+        S4_REJ["Skip or Drop Seller<br/>Log auditable reason<br/>to Buyer HCS"]
+        S5["5. HTTP 402 Payment<br/>x402 (sim) -> Fallback:<br/>HBAR transfer + memo<br/>sealededge:seller:seq"]
+        S4 -- "No" --> S4_REJ
+        S4 -- "Yes" --> S5
+    end
+
+    subgraph RIGHT["Verification & Execution"]
+        direction TB
+        S6{"6. Hash Check<br/>hashOf(snapshot &amp; decision)<br/>== HCS commit hashes"}
+        S6_REJ["REJECT &amp; DROP<br/>Abort swap &amp; log<br/>mismatch to Buyer HCS"]
+        S7["7. Mirror Swap<br/>enforceMandate(), swap on<br/>SaucerSwap V1, log buy/sell<br/>&amp; receipt to HCS"]
+        S6 -- "Mismatch" --> S6_REJ
+        S6 -- "Match" --> S7
+    end
+
+    S3 --> S4
+    S5 --> S6
+
+    classDef step fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A;
+    classDef gate fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#0F172A;
+    classDef exec fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#0F172A;
+    classDef rej fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#0F172A;
+
+    class S1,S2,S3,S5 step;
+    class S4,S6 gate;
+    class S7 exec;
+    class S4_REJ,S6_REJ rej;

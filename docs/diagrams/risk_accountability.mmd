@@ -1,0 +1,44 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'Inter, Segoe UI, sans-serif', 'fontSize': '13px', 'primaryColor': '#EEF2FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#4F46E5', 'lineColor': '#334155' }}}%%
+flowchart LR
+    subgraph IDENT_GOV["Identity & Governance"]
+        direction TB
+        ENS_S["ENSv2 Seller Subname<br/>• sealededge.seal = specHash<br/>• sealededge.band = {maxDD, maxPos}<br/>• Role-revocation + 0x..dEaD seal"]
+        CB["Seller CircuitBreakerVenue<br/>• Trips per side after 3 failures<br/>• Slippage, impact &amp; liquidity guards"]
+        ENS_M["ENSv2 Owner Mandate<br/>(buyer.sealededge.eth)<br/>• maxPerStrategy, maxDrawdownPct, paused"]
+        KILL["Off-Chain Kill Switch<br/>(POST /control/kill · HCS persisted)"]
+    end
+
+    subgraph DRIFT["Drift & Integrity Detection"]
+        direction TB
+        PERF["Mark-to-Market Series<br/>(Mirror Node executed trades)"]
+        SEAL_CHK["Seal Consistency<br/>commit.specHash == ENSv2 seal"]
+        BREACH["Band Breach Check<br/>drawdown &gt; maxDD OR pos &gt; maxPos"]
+        DROP["Auto Drop (DEFAULT_DROP)<br/>• 3 consecutive band breaches, OR<br/>• preCommitRatio &lt; 95%, OR<br/>• specHash / hash mismatch"]
+        PERF --> BREACH --> DROP
+        SEAL_CHK --> DROP
+    end
+
+    subgraph ENFORCE["Buyer-Side Enforcement"]
+        direction TB
+        ALLOC["Budget Allocation<br/>RuleAllocator ceiling;<br/>LlmAllocator clamped via clampToRules"]
+        HARD["enforceMandate() Pre-Swap<br/>1. Killed / ENS paused (fail-safe)<br/>2. Drawdown &lt;= mandate.maxDrawdownPct<br/>3. Size &lt;= maxPerStrategy - exposure"]
+        TRIM["trimToCap()<br/>Sells excess holdings when<br/>owner lowers cap"]
+        ALLOC --> HARD --> TRIM
+    end
+
+    ENS_S --> SEAL_CHK
+    ENS_S --> BREACH
+    ENS_M --> HARD
+    ENS_M --> TRIM
+    KILL --> HARD
+    DROP -->|Marks dropped &amp; logs HCS| ALLOC
+
+    classDef gov fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#0F172A;
+    classDef id fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A;
+    classDef det fill:#FEF2F2,stroke:#DC2626,stroke-width:1.5px,color:#0F172A;
+    classDef enf fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#0F172A;
+
+    class ENS_M,KILL gov;
+    class ENS_S,CB id;
+    class PERF,SEAL_CHK,BREACH,DROP det;
+    class ALLOC,HARD,TRIM enf;

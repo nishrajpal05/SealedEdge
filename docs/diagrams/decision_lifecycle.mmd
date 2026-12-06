@@ -1,0 +1,53 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'Inter, Segoe UI, sans-serif', 'fontSize': '13px', 'actorBkg': '#EEF2FF', 'actorBorder': '#4F46E5', 'actorTextColor': '#0F172A', 'signalColor': '#334155', 'signalTextColor': '#0F172A', 'labelBoxBkgColor': '#F8FAFC', 'labelBoxBorderColor': '#94A3B8', 'noteBkgColor': '#FFFBEB', 'noteBorderColor': '#D97706' }}}%%
+sequenceDiagram
+    autonumber
+    participant Pool as SaucerSwap Pool / Mirror
+    participant Seller as Seller Agent
+    participant Store as Seller Private Store
+    participant HCS as Hedera HCS Topic
+    participant DEX as SaucerSwap V1 Router
+    participant Buyer as Buyer / Public Verifier
+
+    Note over Seller,HCS: Strict Ordering Invariant: Commit Consensus MUST Precede Swap Execution
+
+    Pool->>Seller: samplePool() reserves & price + position()
+    Seller->>Seller: strategy.decide(snapshot, spec) -> Decision
+    Seller->>Seller: Canonical JSON + SHA-256 -> snapshotHash, decisionHash, specHash
+    Seller->>Store: Persist {seq, snapshot, decision, commit}
+
+    Seller->>HCS: Submit CommitMessage (snapshotHash, decisionHash, specHash)
+    alt HCS Submit or Mirror Lookup Fails
+        HCS--xSeller: Error / Timeout (no commitTs)
+        Seller->>Store: Mark commitFailed=true & ABORT SWAP
+        Note right of Seller: Next cycle reconciles seq on Mirror Node before proceeding
+    else Commit Reaches Consensus
+        HCS-->>Seller: consensusTimestamp (commitTs) + hcsSeq
+        Seller->>Store: Save commitTs (invariant gate unlocked)
+
+        alt Decision is HOLD
+            Seller->>HCS: Submit PostTradeMessage (action=HOLD, status=none)
+        else Decision is BUY or SELL
+            Seller->>DEX: ContractExecuteTransaction (swapExactETHForTokens / TokensForETH)
+            alt Swap Fails or Liquidity/Impact Guard Trips
+                DEX-->>Seller: ReceiptStatusError / skipped
+                Seller->>HCS: Submit PostTradeMessage (status=failed/skipped, note)
+            else Swap Succeeds
+                DEX-->>Seller: txId + receipt
+                Seller->>Pool: mirror.awaitTransaction(txId) -> TxFacts
+                Seller->>HCS: Submit PostTradeMessage (decisionHash, txId, amountIn, amountOut)
+            end
+        end
+    end
+
+    Note over Buyer,Pool: Independent Asynchronous Verification
+
+    Buyer->>HCS: Fetch commits + posttrades via Mirror Node
+    Buyer->>Pool: Fetch TxFacts for executed txId
+    Buyer->>Buyer: Check execTs > commitTs (nanoseconds)
+    Buyer->>Buyer: Check posttrade.decisionHash == commit.decisionHash
+    Buyer->>Buyer: Check fillMatches(amountIn, amountOut, 1% + 100 tinybar tol)
+    alt Any Check Fails
+        Buyer->>Buyer: Mark cycle FAILED (or drop seller)
+    else All Checks Pass
+        Buyer->>Buyer: Mark cycle VERIFIED -> eligible for allocation & mirroring
+    end

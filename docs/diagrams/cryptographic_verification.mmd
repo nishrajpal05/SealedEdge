@@ -1,0 +1,78 @@
+%%{init: {'theme': 'base', 'themeVariables': { 'fontFamily': 'Inter, Segoe UI, sans-serif', 'fontSize': '13px', 'primaryColor': '#EEF2FF', 'primaryTextColor': '#0F172A', 'primaryBorderColor': '#4F46E5', 'lineColor': '#334155' }}}%%
+flowchart LR
+    subgraph INPUTS["1. Canonical Inputs (Deterministic Key-Sorted JSON)"]
+        SPEC["StrategySpec<br/>(type, pair, params, sizing, band)"]
+        SNAP["Snapshot<br/>(seq, asOf, reserves, prices[], position)"]
+        DEC["Decision<br/>(action, sizeIn, inAsset, reason, metrics)"]
+    end
+
+    subgraph HASHING["2. SHA-256 Fingerprints"]
+        SH["specHash"]
+        SNH["snapshotHash"]
+        DH["decisionHash"]
+    end
+
+    subgraph ANCHORS["3. Immutable Anchors"]
+        ENS["ENSv2 Sepolia<br/>sealededge.seal = specHash"]
+        HCS_C["Hedera HCS Commit<br/>{seq, snapshotHash, decisionHash, specHash}<br/>+ network consensusTimestamp (commitTs)"]
+        HCS_P["Hedera HCS PostTrade<br/>{seq, decisionHash, action, txId, amountIn, amountOut}<br/>+ consensusTimestamp (postTradeTs)"]
+        CHAIN_TX["SaucerSwap Execution Tx<br/>Mirror Node TxFacts: payer, result,<br/>hbarDelta, tokenDeltas, execTs"]
+    end
+
+    subgraph VERIFY["4. Independent Verification (Zero-Trust Pre-Reveal)"]
+        V1["Timestamp Order<br/>execTs &gt; commitTs &amp;&amp; postTradeTs &gt; commitTs"]
+        V2["Commitment Binding<br/>postTrade.decisionHash == commit.decisionHash"]
+        V3["Execution Match<br/>payer == seller &amp;&amp; fillMatches(deltas, 1% tol)"]
+        V4["Rule Identity<br/>commit.specHash == ENSv2 sealededge.seal"]
+    end
+
+    subgraph REPLAY["5. Post-Reveal Deterministic Replay (/reveal)"]
+        R1["Fetch {spec, records[]} from Seller"]
+        R2["Recompute strategy.decide(snapshot, spec)"]
+        R3["Verify hashOf(spec)==specHash, hashOf(snap)==snapshotHash,<br/>hashOf(dec)==decisionHash, output==revealed"]
+    end
+
+    subgraph SCOPE["What Cryptography Proves vs. Does Not Prove"]
+        direction TB
+        PROVES["PROVES:<br/>• Decision existed before swap consensus<br/>• Snapshot &amp; decision unaltered since commit<br/>• Claimed fill matches Hedera Mirror Node<br/>• Post-reveal: decisions came from sealed spec"]
+        NOT_PROVES["DOES NOT PROVE:<br/>• Pre-reveal: that decision came from hidden spec<br/>• Future profitability or alpha<br/>• Off-chain privacy against seller self-disclosure"]
+    end
+
+    SPEC --> SH
+    SNAP --> SNH
+    DEC --> DH
+
+    SH --> ENS
+    SH --> HCS_C
+    SNH --> HCS_C
+    DH --> HCS_C
+    DH --> HCS_P
+
+    HCS_C --> V1
+    CHAIN_TX --> V1
+    HCS_P --> V1
+    HCS_C --> V2
+    HCS_P --> V2
+    HCS_P --> V3
+    CHAIN_TX --> V3
+    ENS --> V4
+    HCS_C --> V4
+
+    HCS_C --> R3
+    R1 --> R2 --> R3
+
+    classDef inp fill:#F8FAFC,stroke:#475569,stroke-width:1.5px,color:#0F172A;
+    classDef hsh fill:#EEF2FF,stroke:#4F46E5,stroke-width:1.5px,color:#0F172A;
+    classDef anc fill:#ECFDF5,stroke:#059669,stroke-width:1.5px,color:#0F172A;
+    classDef ver fill:#ECFEFF,stroke:#0891B2,stroke-width:1.5px,color:#0F172A;
+    classDef rep fill:#F5F3FF,stroke:#7C3AED,stroke-width:1.5px,color:#0F172A;
+    classDef ok fill:#ECFDF5,stroke:#16A34A,stroke-width:1.5px,color:#0F172A;
+    classDef warn fill:#FFFBEB,stroke:#D97706,stroke-width:1.5px,color:#0F172A;
+
+    class SPEC,SNAP,DEC inp;
+    class SH,SNH,DH hsh;
+    class ENS,HCS_C,HCS_P,CHAIN_TX anc;
+    class V1,V2,V3,V4 ver;
+    class R1,R2,R3 rep;
+    class PROVES ok;
+    class NOT_PROVES warn;
